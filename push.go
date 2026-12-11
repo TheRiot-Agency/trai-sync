@@ -12,6 +12,7 @@ package main
 
 import (
 	"context"
+	"unicode/utf16"
 	"errors"
 	"fmt"
 	"io"
@@ -78,6 +79,11 @@ func (a *App) scanProject(sc *SyncConfig, st *State, rep *pushReport) ([]candida
 		parts := strings.Split(rel, "/")
 		info, err := d.Info()
 		if err != nil {
+			return nil
+		}
+		if bad := badName(parts); bad != "" {
+			rep.Skipped++
+			a.say("  Not sent (TRAi Files does not accept the name %q): %s", bad, rel)
 			return nil
 		}
 		if len(parts) > maxParts {
@@ -422,6 +428,23 @@ func (a *App) sendParts(ctx context.Context, st *State, kh *keyHolder, f *os.Fil
 		return err
 	}
 	return errors.New("the upload could not complete")
+}
+
+// badName gives the first name that the server refuses (files-broker cleanName): empty after
+// the spaces are removed, longer than 255 (UTF-16), or with "\\" or a control character.
+func badName(parts []string) string {
+	for _, p := range parts {
+		t := strings.TrimSpace(p)
+		if t == "" || t == "." || t == ".." || len(utf16.Encode([]rune(t))) > 255 || strings.ContainsAny(t, "/\\") {
+			return p
+		}
+		for _, r := range t {
+			if r < 32 || r == 127 {
+				return p
+			}
+		}
+	}
+	return ""
 }
 
 // retry tries a store call again after a network error or a 5xx; a 4xx goes back at once.

@@ -130,3 +130,14 @@ func TestBesideName(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+func TestBadName(t *testing.T) {
+	for _, bad := range [][]string{{"a\\b.mov"}, {"x", "tab\there"}, {"   "}, {strings.Repeat("a", 256)}} {
+		if badName(bad) == "" {
+			t.Errorf("badName(%q) is empty", bad)
+		}
+	}
+	if b := badName([]string{"Exports", "final (v2) é.mp4"}); b != "" {
+		t.Errorf("a good name is refused: %q", b)
+	}
+}
