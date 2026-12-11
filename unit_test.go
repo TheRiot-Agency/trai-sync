@@ -101,7 +101,7 @@ func TestSkips(t *testing.T) {
 }
 
 func TestInside(t *testing.T) {
-	base := filepath.Join(t.TempDir(), "TRA Sync")
+	base := filepath.Join(t.TempDir(), "TRAi Sync")
 	if !inside(filepath.Join(base, "x"), base) || !inside(base, base) {
 		t.Fatal("inside is false for a child")
 	}

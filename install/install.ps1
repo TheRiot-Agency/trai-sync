@@ -1,4 +1,4 @@
-# Installs trai-sync on Windows for the current user. No administrator rights.
+# Installs TRAi Sync (trai-sync) on Windows for the current user. No administrator rights.
 #   irm https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/install.ps1 | iex
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -7,7 +7,7 @@ $ProgressPreference = 'SilentlyContinue'
 $repo = 'TheRiot-Agency/trai-sync'
 $base = "https://github.com/$repo/releases/latest/download"
 
-if (-not [Environment]::Is64BitOperatingSystem) { throw 'trai-sync needs 64-bit Windows.' }
+if (-not [Environment]::Is64BitOperatingSystem) { throw 'TRAi Sync needs 64-bit Windows.' }
 $arch = 'amd64'
 if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { $arch = 'arm64' }
 $name = "trai-sync-windows-$arch.exe"
@@ -41,7 +41,7 @@ if (-not $userPath) { $userPath = '' }
 if (-not (($userPath -split ';') -contains $dir)) {
     $newPath = if ($userPath) { "$userPath;$dir" } else { $dir }
     [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
-    Write-Host "Added $dir to your PATH. Open a new PowerShell window before you use trai-sync."
+    Write-Host "Added $dir to your PATH. Open a new PowerShell window before you use TRAi Sync."
 }
 $env:Path = "$env:Path;$dir"
 

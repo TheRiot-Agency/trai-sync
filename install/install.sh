@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs trai-sync on a Mac (or Linux) for the current user. No administrator password.
+# Installs TRAi Sync (trai-sync) on a Mac (or Linux) for the current user. No administrator password.
 #   curl -fsSL https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/install.sh | sh
 set -eu
 
@@ -9,12 +9,12 @@ base="https://github.com/$repo/releases/latest/download"
 case "$(uname -s)" in
   Darwin) os=darwin ;;
   Linux) os=linux ;;
-  *) echo "trai-sync: this computer is not a Mac. On Windows, use install.ps1." >&2; exit 1 ;;
+  *) echo "TRAi Sync: this computer is not a Mac. On Windows, use install.ps1." >&2; exit 1 ;;
 esac
 case "$(uname -m)" in
   arm64|aarch64) arch=arm64 ;;
   x86_64|amd64) arch=amd64 ;;
-  *) echo "trai-sync: this processor ($(uname -m)) is not supported." >&2; exit 1 ;;
+  *) echo "TRAi Sync: this processor ($(uname -m)) is not supported." >&2; exit 1 ;;
 esac
 name="trai-sync-$os-$arch"
 
@@ -34,7 +34,7 @@ else
   got="$(sha256sum "$tmp" | awk '{ print $1 }')"
 fi
 if [ -z "$want" ] || [ "$want" != "$got" ]; then
-  echo "trai-sync: the download is not correct (check sum). Nothing was installed." >&2
+  echo "TRAi Sync: the download is not correct (check sum). Nothing was installed." >&2
   exit 1
 fi
 
@@ -49,10 +49,10 @@ case ":$PATH:" in
     line='export PATH="$HOME/.local/bin:$PATH"'
     for rc in "$HOME/.zprofile" "$HOME/.bash_profile"; do
       if [ "$rc" = "$HOME/.zprofile" ] || [ -f "$rc" ]; then
-        grep -qs '.local/bin' "$rc" || printf '\n# trai-sync\n%s\n' "$line" >> "$rc"
+        grep -qs '.local/bin' "$rc" || printf '\n# TRAi Sync (trai-sync)\n%s\n' "$line" >> "$rc"
       fi
     done
-    echo "Added $dir to your PATH. Open a new Terminal window before you use trai-sync."
+    echo "Added $dir to your PATH. Open a new Terminal window before you use TRAi Sync."
     ;;
 esac
 

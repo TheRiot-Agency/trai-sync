@@ -1,4 +1,4 @@
-// trai-sync: the TRA editor sync helper.
+// trai-sync: TRAi Sync, the TRA editor sync helper.
 //
 // An outside video editor keeps a local copy of a footage folder from TRAi Files (pull), and the
 // editor's project folder goes back to TRAi Files (push). Each direction has one writer, and the
@@ -89,7 +89,7 @@ func main() {
 	os.Exit(app.run(ctx, os.Args[1:]))
 }
 
-const usage = `trai-sync %s: the TRA editor sync helper.
+const usage = `TRAi Sync %s: the TRA editor sync helper.
 
 Usage:
   trai-sync setup <code> [--footage <folder>] [--project <folder>]
@@ -104,7 +104,7 @@ Usage:
   trai-sync version
 
 With more than one sync on this computer, add --sync <name>.
-trai-sync never deletes a file, on your computer or at TRA.
+TRAi Sync never deletes a file, on your computer or at TRA.
 `
 
 func (a *App) run(ctx context.Context, args []string) int {
@@ -125,7 +125,7 @@ func (a *App) run(ctx context.Context, args []string) int {
 	case "forget":
 		err = a.cmdForget(args[1:])
 	case "version", "--version", "-v":
-		fmt.Fprintln(a.Out, "trai-sync", version)
+		fmt.Fprintln(a.Out, "TRAi Sync", version)
 	case "help", "--help", "-h":
 		fmt.Fprintf(a.Out, usage, version)
 	default:
@@ -207,7 +207,7 @@ func (a *App) cmdSetup(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	base := filepath.Join(userHome, "TRA Sync", safeFolder(r.Sync.Title))
+	base := filepath.Join(userHome, "TRAi Sync", safeFolder(r.Sync.Title))
 	sc := &SyncConfig{ID: r.Sync.ID, Title: r.Sync.Title, Editor: r.Sync.Editor, SendFolder: r.Sync.SendFolder, EndsAt: r.Sync.EndsAt,
 		DeviceID: r.DeviceID, Token: r.Token, Server: *server,
 		Footage: filepath.Join(base, "Footage"), Project: filepath.Join(base, "Project")}

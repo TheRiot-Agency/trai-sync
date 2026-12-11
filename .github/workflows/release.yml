@@ -38,4 +38,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/* --title "trai-sync $TAG" --notes "Install on a Mac with Terminal, or on Windows with PowerShell. See the README."
+        run: gh release create "$TAG" dist/* --title "TRAi Sync $TAG" --notes "Install on a Mac with Terminal, or on Windows with PowerShell. See the README."

@@ -231,7 +231,7 @@ func acquireLock(home, syncID string) (*Lock, error) {
 			os.Remove(p)
 			continue
 		}
-		return nil, errors.New("trai-sync is already running for this sync (maybe in another window). Wait for it to finish, or stop it with Ctrl+C")
+		return nil, errors.New("TRAi Sync is already running for this sync (maybe in another window). Wait for it to finish, or stop it with Ctrl+C")
 	}
 	return nil, errors.New("cannot take the lock file " + p)
 }
