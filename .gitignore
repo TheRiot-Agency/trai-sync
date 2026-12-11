@@ -1,0 +1,4 @@
+dist/
+*.trai-part
+/trai-sync
+/trai-sync.exe
