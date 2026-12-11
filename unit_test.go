@@ -70,8 +70,9 @@ func TestLocalPathRefusesEscape(t *testing.T) {
 		t.Fatalf("got %q %v", got, err)
 	}
 	if runtime.GOOS == "windows" {
-		if _, err := localPath([]string{"C:"}); err == nil {
-			t.Error("a drive name is not refused")
+		// A drive name cannot be a part: ":" becomes "_".
+		if got, err := localPath([]string{"C:", "x"}); err != nil || got != filepath.Join("C_", "x") {
+			t.Errorf("a drive name: %q %v", got, err)
 		}
 	}
 }

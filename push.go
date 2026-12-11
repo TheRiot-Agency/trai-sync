@@ -94,7 +94,8 @@ func (a *App) scanProject(sc *SyncConfig, st *State, rep *pushReport) ([]candida
 			rep.Unchanged++
 			return nil
 		}
-		if now.Sub(info.ModTime()) < a.settle {
+		// A time in the future (a wrong clock) does not wait: it would never go.
+		if age := now.Sub(info.ModTime()); age >= 0 && age < a.settle {
 			rep.Waiting++
 			return nil
 		}
