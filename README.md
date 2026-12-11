@@ -1,13 +1,13 @@
-# trai-sync
+# TRAi Sync
 
-The TRA editor sync helper, for Mac and Windows.
+The TRA editor sync helper, for Mac and Windows. The command is `trai-sync`.
 
 When TRA works with you as an outside video editor, TRA shares a footage folder with you.
-trai-sync keeps a copy of that footage on your computer. It also sends your project folder
+TRAi Sync keeps a copy of that footage on your computer. It also sends your project folder
 (project files, exports, graphics) back to TRA. You do not upload anything by hand.
 
 - Footage goes from TRA to you. Your project folder goes from you to TRA.
-- trai-sync never deletes a file, on your computer or at TRA.
+- TRAi Sync never deletes a file, on your computer or at TRA.
 - When TRA changes a footage file that you did not change, your copy is replaced. When you changed
   your copy, the new version goes beside it, with "(TRA <date>)" in the name.
 - When you change a project file, the new version goes to TRA. TRA keeps the older version.
@@ -42,8 +42,8 @@ Then open a new Terminal or PowerShell window.
 trai-sync setup ABCD-EFGH-JKMN
 ```
 
-The footage goes to `TRA Sync/<project name>/Footage` in your home folder. Put your project in
-`TRA Sync/<project name>/Project`. To use other folders:
+The footage goes to `TRAi Sync/<project name>/Footage` in your home folder. Put your project in
+`TRAi Sync/<project name>/Project`. To use other folders:
 
 ```sh
 trai-sync setup ABCD-EFGH-JKMN --footage "/Volumes/Edit SSD/Spring promo/Footage" --project "/Volumes/Edit SSD/Spring promo/Project"
@@ -71,7 +71,7 @@ trai-sync forget     # remove a sync from this computer (your files stay)
 ```
 
 A stopped download or upload continues at the next run. When the sync ends, or TRA stops it,
-trai-sync stops and tells you. Your files stay on your computer.
+TRAi Sync stops and tells you. Your files stay on your computer.
 
 For help, ask your TRA contact.
 
