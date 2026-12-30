@@ -24,3 +24,39 @@ jobs:
       - run: go test -count=1 ./...
       - if: runner.os == 'Linux'
         run: go test -race -count=1 ./...
+
+  mac-installer:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build the installer
+        run: |
+          set -eu
+          mkdir -p dist
+          for arch in arm64 amd64; do
+            CGO_ENABLED=0 GOOS=darwin GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=v9.8.7" -o "dist/trai-sync-darwin-$arch" .
+          done
+          sh install/mac/build-pkg.sh 9.8.7
+      - name: Install it for the current user and check it
+        run: |
+          set -eu
+          app="$HOME/Applications/TRAi Sync.app"
+          for time in first second; do
+            installer -pkg dist/TRAi-Sync.pkg -target CurrentUserHomeDirectory
+          done
+          test "$("$HOME/.local/bin/trai-sync" version)" = "TRAi Sync v9.8.7"
+          test "$(zsh -lc 'trai-sync version')" = "TRAi Sync v9.8.7"
+          test "$(grep -c '# TRAi Sync (trai-sync)' "$HOME/.zprofile")" -le 1
+          lipo "$HOME/.local/bin/trai-sync" -verify_arch arm64 x86_64
+          codesign --verify --strict "$app"
+          plutil -lint "$app/Contents/Info.plist"
+          test -s "$app/Contents/Resources/icon.icns"
+          test "$(stat -f %Su "$app")" = "$(id -un)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TRAi-Sync-pkg
+          path: dist/TRAi-Sync.pkg
+          retention-days: 7

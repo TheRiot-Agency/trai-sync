@@ -24,6 +24,9 @@ You do not need an administrator password.
 curl -fsSL https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/install.sh | sh
 ```
 
+Or download [TRAi-Sync.pkg](https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/TRAi-Sync.pkg) and open it. The
+Mac blocks it the first time. Open **System Settings**, then **Privacy & Security**, and select **Open Anyway**.
+
 **Windows:** download [TRAi-Sync-Setup.exe](https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/TRAi-Sync-Setup.exe) and open it. The app is not signed yet, so
 Windows can show a blue "Windows protected your PC" window. Check that the file came from this page,
 then select **More info** and **Run anyway**.
@@ -91,6 +94,8 @@ For help, ask your TRA contact.
   `SHA256SUMS` and the two install scripts. The install scripts check the SHA-256 of the download.
 - The Windows installer is `install/windows/trai-sync.iss` (Inno Setup 6.7.3). `go run ./tools/winres`
   makes the icon and version details of the .exe. `install/windows/make-art.ps1` makes the icon and the
-  setup pictures from the TRA app icon. To build it on Windows: run winres, build the two Windows files
+  setup pictures from the TRA app icon, for Windows and Mac. `install/mac/build-pkg.sh` builds the Mac
+  installer on a Mac. To build the Windows
+  installer: run winres, build the two Windows files
   into `dist`, then run `ISCC /DAppVersion=0.2.0 install\windows\trai-sync.iss`.
 - No secret is in this repository.
