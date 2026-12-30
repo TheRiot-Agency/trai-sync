@@ -24,7 +24,11 @@ You do not need an administrator password.
 curl -fsSL https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/install.sh | sh
 ```
 
-**Windows:** open PowerShell and paste:
+**Windows:** download [TRAi-Sync-Setup.exe](https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/TRAi-Sync-Setup.exe) and open it. The app is not signed yet, so
+Windows can show a blue "Windows protected your PC" window. Check that the file came from this page,
+then select **More info** and **Run anyway**.
+
+Or open PowerShell and paste:
 
 ```powershell
 irm https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/install.ps1 | iex
@@ -83,6 +87,10 @@ For help, ask your TRA contact.
   share.theriot.agency. The plan is `EDITOR_SYNC_PLAN.md` in `TheRiot-Agency/tra-workspace`.
 - The device token is kept in the user's config folder (`config.json`, mode 0600), not in the
   system keychain. Code signing (Apple Developer ID, Windows) is not done yet.
-- A tag `v*` makes a release (`.github/workflows/release.yml`) with the builds, `SHA256SUMS` and the
-  two install scripts. The install scripts check the SHA-256 of the download.
+- A tag `v*` makes a release (`.github/workflows/release.yml`) with the builds, the Windows installer,
+  `SHA256SUMS` and the two install scripts. The install scripts check the SHA-256 of the download.
+- The Windows installer is `install/windows/trai-sync.iss` (Inno Setup 6.7.3). `go run ./tools/winres`
+  makes the icon and version details of the .exe. `install/windows/make-art.ps1` makes the icon and the
+  setup pictures from the TRA app icon. To build it on Windows: run winres, build the two Windows files
+  into `dist`, then run `ISCC /DAppVersion=0.2.0 install\windows\trai-sync.iss`.
 - No secret is in this repository.
