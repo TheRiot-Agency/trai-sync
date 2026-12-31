@@ -36,11 +36,21 @@ if (-not $want -or $want -ne $got) {
 $exe = Join-Path $dir 'trai-sync.exe'
 Move-Item -Force -Path $tmp -Destination $exe
 
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if (-not $userPath) { $userPath = '' }
-if (-not (($userPath -split ';') -contains $dir)) {
-    $newPath = if ($userPath) { "$userPath;$dir" } else { $dir }
-    [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+# Read and write the PATH as it is stored, so entries such as %USERPROFILE%\bin stay as they are.
+$key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+$userPath = [string]$key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+$kind = [Microsoft.Win32.RegistryValueKind]::ExpandString
+if ($key.GetValueNames() -contains 'Path') { $kind = $key.GetValueKind('Path') }
+$entries = $userPath -split ';' | ForEach-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') }
+$addPath = $entries -notcontains $dir
+if ($addPath) {
+    $newPath = if ($userPath) { $userPath.TrimEnd(';') + ";$dir" } else { $dir }
+    $key.SetValue('Path', $newPath, $kind)
+}
+$key.Close()
+if ($addPath) {
+    # Removing a variable that does not exist changes nothing, but it tells Windows to read the PATH again.
+    [Environment]::SetEnvironmentVariable('TRAI_SYNC_REFRESH', $null, 'User')
     Write-Host "Added $dir to your PATH. Open a new PowerShell window before you use TRAi Sync."
 }
 $env:Path = "$env:Path;$dir"

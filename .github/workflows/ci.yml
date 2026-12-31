@@ -24,6 +24,19 @@ jobs:
       - run: go test -count=1 ./...
       - if: runner.os == 'Linux'
         run: go test -race -count=1 ./...
+      - name: The PowerShell install keeps the PATH as it is
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\trai-sync'
+          $start = '%USERPROFILE%\some tools;C:\Other'
+          Set-ItemProperty HKCU:\Environment Path $start -Type ExpandString
+          foreach ($time in 1, 2) { & .\install\install.ps1 }
+          $key = Get-Item HKCU:\Environment
+          $path = $key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if ($path -cne "$start;$dir") { throw "The PATH is wrong: $path" }
+          if ($key.GetValueKind('Path') -ne 'ExpandString') { throw 'The type of the PATH changed.' }
 
   mac-installer:
     runs-on: macos-latest
@@ -40,6 +53,11 @@ jobs:
             CGO_ENABLED=0 GOOS=darwin GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=v9.8.7" -o "dist/trai-sync-darwin-$arch" .
           done
           sh install/mac/build-pkg.sh 9.8.7
+      - name: Signing stops when the secrets are missing
+        run: |
+          set -eu
+          if out="$(sh install/mac/sign-and-notarize.sh 9.8.7)"; then echo "It did not stop."; exit 1; fi
+          echo "$out" | grep -q 'secrets are missing: MAC_CERTIFICATES_P12'
       - name: Install it for the current user and check it
         run: |
           set -eu

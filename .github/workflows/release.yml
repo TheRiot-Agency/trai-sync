@@ -1,8 +1,8 @@
 name: release
 
 # A tag v* builds the helper for Mac (Apple silicon and Intel), Windows and Linux, builds the
-# Windows and Mac installers, and makes a GitHub release with the files, SHA256SUMS and the two install
-# scripts.
+# Windows and Mac installers, and makes a GitHub release with the files, SHA256SUMS and the two
+# install scripts. There is no release when the Mac installer cannot be signed or Apple refuses it.
 
 on:
   push:
@@ -85,10 +85,15 @@ jobs:
         with:
           name: build
           path: dist
-      - name: Build the Mac installer
+      - name: Build and sign the Mac installer
         env:
           TAG: ${{ github.ref_name }}
-        run: sh install/mac/build-pkg.sh "${TAG#v}"
+          MAC_CERTIFICATES_P12: ${{ secrets.MAC_CERTIFICATES_P12 }}
+          MAC_CERTIFICATES_PASSWORD: ${{ secrets.MAC_CERTIFICATES_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: sh install/mac/sign-and-notarize.sh "${TAG#v}"
       - uses: actions/upload-artifact@v4
         with:
           name: mac-installer

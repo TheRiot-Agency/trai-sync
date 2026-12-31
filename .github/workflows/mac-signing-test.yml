@@ -1,0 +1,48 @@
+name: mac-signing-test
+
+# Start this by hand (Actions, mac-signing-test, Run workflow) to try the Mac signing secrets. It
+# builds, signs and notarizes the Mac installer, installs it, and keeps it for 7 days. It makes no
+# release.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac-installer:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build the program
+        run: |
+          set -eu
+          mkdir -p dist
+          for arch in arm64 amd64; do
+            CGO_ENABLED=0 GOOS=darwin GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=v9.8.7" -o "dist/trai-sync-darwin-$arch" .
+          done
+      - name: Build and sign the Mac installer
+        env:
+          MAC_CERTIFICATES_P12: ${{ secrets.MAC_CERTIFICATES_P12 }}
+          MAC_CERTIFICATES_PASSWORD: ${{ secrets.MAC_CERTIFICATES_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: sh install/mac/sign-and-notarize.sh 9.8.7
+      - name: Install it for the current user and check it
+        run: |
+          set -eu
+          installer -pkg dist/TRAi-Sync.pkg -target CurrentUserHomeDirectory
+          test "$("$HOME/.local/bin/trai-sync" version)" = "TRAi Sync v9.8.7"
+          codesign --verify --strict -vv "$HOME/.local/bin/trai-sync"
+          codesign --verify --strict -vv "$HOME/Applications/TRAi Sync.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TRAi-Sync-signed-pkg
+          path: dist/TRAi-Sync.pkg
+          if-no-files-found: error
+          retention-days: 7
