@@ -24,8 +24,7 @@ You do not need an administrator password.
 curl -fsSL https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/install.sh | sh
 ```
 
-Or download [TRAi-Sync.pkg](https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/TRAi-Sync.pkg) and open it. The
-Mac blocks it the first time. Open **System Settings**, then **Privacy & Security**, and select **Open Anyway**.
+Or download [TRAi-Sync.pkg](https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/TRAi-Sync.pkg) and open it.
 
 **Windows:** download [TRAi-Sync-Setup.exe](https://github.com/TheRiot-Agency/trai-sync/releases/latest/download/TRAi-Sync-Setup.exe) and open it. The app is not signed yet, so
 Windows can show a blue "Windows protected your PC" window. Check that the file came from this page,
@@ -89,13 +88,17 @@ For help, ask your TRA contact.
 - The server is files-broker in `TheRiot-Agency/trai-brokers`: routes `/e/v1/*` on
   share.theriot.agency. The plan is `EDITOR_SYNC_PLAN.md` in `TheRiot-Agency/tra-workspace`.
 - The device token is kept in the user's config folder (`config.json`, mode 0600), not in the
-  system keychain. Code signing (Apple Developer ID, Windows) is not done yet.
+  system keychain. The Mac installer is signed; the Windows files are not signed yet.
 - A tag `v*` makes a release (`.github/workflows/release.yml`) with the builds, the Windows installer,
   `SHA256SUMS` and the two install scripts. The install scripts check the SHA-256 of the download.
 - The Windows installer is `install/windows/trai-sync.iss` (Inno Setup 6.7.3). `go run ./tools/winres`
   makes the icon and version details of the .exe. `install/windows/make-art.ps1` makes the icon and the
-  setup pictures from the TRA app icon, for Windows and Mac. `install/mac/build-pkg.sh` builds the Mac
-  installer on a Mac. To build the Windows
-  installer: run winres, build the two Windows files
-  into `dist`, then run `ISCC /DAppVersion=0.2.0 install\windows\trai-sync.iss`.
-- No secret is in this repository.
+  setup pictures from the TRA app icon, for Windows and Mac. To build the Windows installer: run
+  winres, build the two Windows files into `dist`, then run
+  `ISCC /DAppVersion=0.2.0 install\windows\trai-sync.iss`.
+- `install/mac/build-pkg.sh` builds the Mac installer on a Mac, not signed. A release uses
+  `install/mac/sign-and-notarize.sh`, which signs it with the Developer ID certificates of TRA and has
+  Apple check it. The top of that file lists the five repository secrets it needs. When one is missing,
+  or Apple refuses the installer, there is no release. To try the secrets with no release, run the
+  `mac-signing-test` workflow by hand.
+- No secret is in the files of this repository.
