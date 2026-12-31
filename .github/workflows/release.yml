@@ -1,7 +1,7 @@
 name: release
 
 # A tag v* builds the helper for Mac (Apple silicon and Intel), Windows and Linux, builds the
-# Windows installer, and makes a GitHub release with the files, SHA256SUMS and the two install
+# Windows and Mac installers, and makes a GitHub release with the files, SHA256SUMS and the two install
 # scripts.
 
 on:
@@ -76,8 +76,27 @@ jobs:
           path: dist/TRAi-Sync-Setup.exe
           if-no-files-found: error
 
+  mac-installer:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: dist
+      - name: Build the Mac installer
+        env:
+          TAG: ${{ github.ref_name }}
+        run: sh install/mac/build-pkg.sh "${TAG#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-installer
+          path: dist/TRAi-Sync.pkg
+          if-no-files-found: error
+
   release:
-    needs: [build, installer]
+    needs: [build, installer, mac-installer]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -93,6 +112,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -eu
-          (cd dist && sha256sum trai-sync-* TRAi-Sync-Setup.exe install.sh install.ps1 > SHA256SUMS)
+          (cd dist && sha256sum trai-sync-* TRAi-Sync-Setup.exe TRAi-Sync.pkg install.sh install.ps1 > SHA256SUMS)
           cat dist/SHA256SUMS
-          gh release create "$TAG" dist/* --title "TRAi Sync $TAG" --notes "Windows: download and open TRAi-Sync-Setup.exe. Mac: install with Terminal. See the README."
+          gh release create "$TAG" dist/* --title "TRAi Sync $TAG" --notes "Windows: download and open TRAi-Sync-Setup.exe. Mac: download and open TRAi-Sync.pkg, or install with Terminal. See the README."

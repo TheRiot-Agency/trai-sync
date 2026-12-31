@@ -1,0 +1,9 @@
+#!/bin/sh
+# Puts ~/.local/bin in the PATH, the same as install.sh does.
+line='export PATH="$HOME/.local/bin:$PATH"'
+for rc in "$HOME/.zprofile" "$HOME/.bash_profile"; do
+  if [ "$rc" = "$HOME/.zprofile" ] || [ -f "$rc" ]; then
+    grep -qs '.local/bin' "$rc" || printf '\n# TRAi Sync (trai-sync)\n%s\n' "$line" >> "$rc"
+  fi
+done
+exit 0

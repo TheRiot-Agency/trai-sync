@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>TRAi Sync</title>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
+  <volume-check><allowed-os-versions><os-version min="11.0"/></allowed-os-versions></volume-check>
+  <background file="background.png" alignment="bottomleft" scaling="none" mime-type="image/png"/>
+  <background-darkAqua file="background.png" alignment="bottomleft" scaling="none" mime-type="image/png"/>
+  <welcome file="welcome.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <choices-outline><line choice="default"/></choices-outline>
+  <choice id="default" title="TRAi Sync"><pkg-ref id="agency.theriot.trai-sync"/></choice>
+  <pkg-ref id="agency.theriot.trai-sync" version="@VERSION@">trai-sync.pkg</pkg-ref>
+</installer-gui-script>

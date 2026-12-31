@@ -80,4 +80,12 @@ foreach ($k in 1, 2) {
     }
     Save-Bmp $b "wizard-small-$($k)x.bmp"
 }
-Get-ChildItem $PSScriptRoot | Select-Object Name, Length
+# --- the Mac pictures: the app icon (with the margin that Mac icons have) and the setup mark ---
+function Save-Png($b, [string]$path) {
+    $e = New-Object Windows.Media.Imaging.PngBitmapEncoder; $e.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($b))
+    $fs = [IO.File]::Create($path); try { $e.Save($fs) } finally { $fs.Close() }
+}
+$mac = Join-Path (Split-Path $PSScriptRoot) 'mac'
+Save-Png (New-Picture 1024 1024 { param($dc) Add-Icon $dc 100 100 824 }) "$mac\icon-1024.png"
+Save-Png (New-Picture 150 150 { param($dc) Add-Icon $dc 24 14 104 }) "$mac\resources\background.png"
+Get-ChildItem $PSScriptRoot, $mac | Select-Object Name, Length
